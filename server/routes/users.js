@@ -13,4 +13,14 @@ router.get('/', protect, adminOnly, async (req, res) => {
   }
 });
 
+// List all users (for assigning assets)
+router.get('/all', protect, adminOnly, async (req, res) => {
+  try {
+    const users = await User.find().select('name email role');
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;
