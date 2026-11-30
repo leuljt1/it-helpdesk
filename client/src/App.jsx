@@ -1,3 +1,4 @@
+import Assets from './pages/Assets';
 import TicketDetail from './pages/TicketDetail';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
@@ -25,6 +26,14 @@ export default function App() {
             </Private>
           }
         />
+        <Route
+          path="/assets"
+          element={
+            <Private>
+             <Assets />
+           </Private>
+        }
+/>
         <Route
           path="/tickets/new"
           element={

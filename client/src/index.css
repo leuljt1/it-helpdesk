@@ -62,3 +62,13 @@ button.secondary { background: #6b7280; margin-left: 8px; }
 .comment { border-left: 3px solid #2563eb; padding: 6px 12px; margin: 10px 0; background: #f9fafb; }
 .comment small { color: #6b7280; }
 .admin-box { background: #eff6ff; padding: 12px; border-radius: 6px; margin: 16px 0; }
+
+.container.xwide { max-width: 1000px; }
+.asset-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.asset-form .full { grid-column: 1 / -1; }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+th { background: #f9fafb; }
+button.small { margin: 0 4px 0 0; padding: 4px 10px; font-size: 12px; }
+button.danger { background: #b91c1c; }
+

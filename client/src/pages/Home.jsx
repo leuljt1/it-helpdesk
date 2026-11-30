@@ -35,6 +35,9 @@ export default function Home() {
       <Link to="/tickets/new">
         <button>Submit a ticket</button>
       </Link>
+      <Link to="/assets">
+        <button className="secondary">Assets</button>
+      </Link>
       <button className="secondary" onClick={logout}>
         Logout
       </button>
