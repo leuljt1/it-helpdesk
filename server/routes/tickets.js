@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const Ticket = require('../models/Ticket');
 const { protect, adminOnly } = require('../middleware/auth');
+const User = require('../models/User');
+const sendMail = require('../utils/mailer');
 
 // Every ticket route requires login
 router.use(protect);
