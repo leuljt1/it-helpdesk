@@ -19,6 +19,16 @@ router.post('/', async (req, res) => {
       category,
       createdBy: req.user._id,
     });
+    
+    const admins = await User.find({ role: 'admin' }).select('email');
+    if (admins.length) {
+    sendMail(
+      admins.map((a) => a.email),
+      `New ticket: ${ticket.title}`,
+      `${req.user.name} submitted a ${ticket.priority} priority ticket.`
+    );
+  }
+
     res.status(201).json(ticket);
   } catch (err) {
     res.status(400).json({ message: err.message });
@@ -72,11 +82,18 @@ router.get('/:id', async (req, res) => {
 // Update a ticket (admin only: status, assignment, etc.)
 router.put('/:id', adminOnly, async (req, res) => {
   try {
-    const ticket = await Ticket.findByIdAndUpdate(req.params.id, req.body, {
+        const ticket = await Ticket.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
-    });
+    }).populate('createdBy', 'name email');
     if (!ticket) return res.status(404).json({ message: 'Ticket not found' });
+    if (req.body.status && ticket.createdBy) {
+      sendMail(
+        ticket.createdBy.email,
+        `Ticket updated: ${ticket.title}`,
+        `Your ticket status is now: ${ticket.status}.`
+      );
+    }
     res.json(ticket);
   } catch (err) {
     res.status(400).json({ message: err.message });
