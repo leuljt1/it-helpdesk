@@ -8,25 +8,39 @@ export default function Home() {
   const [tickets, setTickets] = useState([]);
   const [status, setStatus] = useState('');
   const [priority, setPriority] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    request('/tickets')
-      .then(setTickets)
+    const params = new URLSearchParams({ page });
+    if (status) params.set('status', status);
+    if (priority) params.set('priority', priority);
+    if (search) params.set('search', search);
+    setLoading(true);
+    request(`/tickets?${params}`)
+      .then((data) => {
+        setTickets(data.tickets);
+        setPages(data.pages);
+        setError('');
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [status, priority, search, page]);
 
   const logout = () => {
     localStorage.removeItem('user');
     navigate('/login');
   };
 
-  const shown = tickets.filter(
-    (t) =>
-      (!status || t.status === status) && (!priority || t.priority === priority)
-  );
+  const onSearch = (e) => {
+    e.preventDefault();
+    setPage(1);
+    setSearch(searchInput.trim());
+  };
 
   return (
     <div className="container wide">
@@ -44,15 +58,30 @@ export default function Home() {
 
       <h3>{user.role === 'admin' ? 'All tickets' : 'My tickets'}</h3>
 
+      <form className="filters" onSubmit={onSearch}>
+        <input
+          placeholder="Search by title..."
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+        />
+        <button type="submit" style={{ margin: 0 }}>Search</button>
+      </form>
+
       <div className="filters">
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select
+          value={status}
+          onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+        >
           <option value="">All statuses</option>
           <option value="open">Open</option>
           <option value="in_progress">In progress</option>
           <option value="resolved">Resolved</option>
           <option value="closed">Closed</option>
         </select>
-        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+        <select
+          value={priority}
+          onChange={(e) => { setPriority(e.target.value); setPage(1); }}
+        >
           <option value="">All priorities</option>
           <option value="low">Low</option>
           <option value="medium">Medium</option>
@@ -62,9 +91,9 @@ export default function Home() {
 
       {loading && <p>Loading...</p>}
       {error && <p className="error">{error}</p>}
-      {!loading && !error && shown.length === 0 && <p>No tickets found.</p>}
+      {!loading && !error && tickets.length === 0 && <p>No tickets found.</p>}
 
-      {shown.map((t) => (
+      {tickets.map((t) => (
         <Link key={t._id} to={`/tickets/${t._id}`} className="ticket-row">
           <strong>{t.title}</strong>
           <div>
@@ -77,6 +106,18 @@ export default function Home() {
           </div>
         </Link>
       ))}
+
+      <div>
+        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          Previous
+        </button>
+        <span style={{ margin: '0 12px' }}>
+          Page {page} of {Math.max(pages, 1)}
+        </span>
+        <button disabled={page >= pages} onClick={() => setPage(page + 1)}>
+          Next
+        </button>
+      </div>
     </div>
   );
 }
