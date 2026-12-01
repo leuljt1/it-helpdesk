@@ -26,12 +26,23 @@ router.post('/', async (req, res) => {
 // Get tickets: admin sees all, staff sees only their own
 router.get('/', async (req, res) => {
   try {
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const limit = 5;
     const filter = req.user.role === 'admin' ? {} : { createdBy: req.user._id };
+    if (req.query.status) filter.status = req.query.status;
+    if (req.query.priority) filter.priority = req.query.priority;
+    if (req.query.search) {
+      const safe = req.query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.title = { $regex: safe, $options: 'i' };
+    }
+    const total = await Ticket.countDocuments(filter);
     const tickets = await Ticket.find(filter)
       .populate('createdBy', 'name email')
       .populate('assignedTo', 'name email')
-      .sort({ createdAt: -1 });
-    res.json(tickets);
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit);
+    res.json({ tickets, page, pages: Math.ceil(total / limit), total });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
