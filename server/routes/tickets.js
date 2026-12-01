@@ -83,7 +83,8 @@ router.get('/:id', async (req, res) => {
 router.put('/:id', adminOnly, async (req, res) => {
   try {
         const ticket = await Ticket.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
+      // new: true,
+      returnDocument: 'after',
       runValidators: true,
     }).populate('createdBy', 'name email');
     if (!ticket) return res.status(404).json({ message: 'Ticket not found' });
