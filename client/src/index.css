@@ -71,4 +71,9 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; font-
 th { background: #f9fafb; }
 button.small { margin: 0 4px 0 0; padding: 4px 10px; font-size: 12px; }
 button.danger { background: #b91c1c; }
-
+@media (max-width: 600px) {
+  .container { margin: 16px 8px; padding: 16px; }
+  .asset-form { grid-template-columns: 1fr; }
+  .filters { flex-direction: column; }
+  .filters select, .filters input { width: 100%; }
+}
