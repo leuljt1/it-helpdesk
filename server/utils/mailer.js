@@ -21,6 +21,25 @@ async function getTransporter() {
   return transporter;
 }
 
+async function sendWithBrevo(to, subject, text) {
+  const recipients = (Array.isArray(to) ? to : [to]).map((email) => ({ email }));
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': process.env.BREVO_API_KEY,
+      'content-type': 'application/json',
+      accept: 'application/json',
+    },
+    body: JSON.stringify({
+      sender: { name: 'IT Helpdesk', email: process.env.MAIL_FROM_EMAIL },
+      to: recipients,
+      subject,
+      textContent: text,
+    }),
+  });
+  if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text()}`);
+}
+
 async function sendMail(to, subject, text) {
   try {
     const t = await getTransporter();

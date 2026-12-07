@@ -1,6 +1,6 @@
  IT Helpdesk
 
-A full-stack ticket and asset tracker for internal IT support.
+A full-stack ticket and asset tracker for internal IT support built working as IT support at quickdelivery service.
 
 Features
 - Staff submit tickets and comment on them
